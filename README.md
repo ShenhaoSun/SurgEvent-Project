@@ -61,8 +61,8 @@ The second evaluation uses the updated state. The conditioning and diffusion tim
 Use Python 3.10 or newer. The walkthrough uses the standard library and runs on CPU.
 
 ```bash
-git clone https://github.com/ShenhaoSun/SurgEvent-Core.git
-cd SurgEvent-Core
+git clone https://github.com/ShenhaoSun/SurgEvent-Project.git
+cd SurgEvent-Project
 python demo.py
 python -m unittest discover -s tests -v
 ```
