@@ -6,8 +6,8 @@
 <meta name="description" content="SurgEvent generates surgical video from an initial frame and hierarchical descriptions of instrument actions, tissue interactions and event timing.">
 <title>SurgEvent | Surgical Video Generation via Hierarchical Event Representations and Looped Refinement</title>
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=guides1">
+<script defer src="app.js?v=guides1"></script>
 </head>
 <body id="overview">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -111,6 +111,10 @@
 <div class="player" id="player">
 <div class="playerTop">
 <h3><svg><use href="#compare"/></svg>Video comparison</h3>
+<button type="button" id="highlight" role="switch" aria-checked="true" aria-label="Highlight event" title="Show or hide hand-marked comparison regions" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><rect x="9" y="8" width="6" height="8" rx="1"/></svg>
+<span>Highlight event</span><i aria-hidden="true"></i>
+</button>
 <div class="choose">
 <button type="button" class="icon back" id="previous" aria-label="Previous case"><svg><use href="#chev"/></svg></button>
 <div class="selector"><select id="case" aria-label="Select example"></select><svg><use href="#chev"/></svg></div>
@@ -120,6 +124,7 @@
 </div>
 <div class="screen" id="screen">
 <video id="comparison" muted loop playsinline preload="metadata" aria-label="Synchronized generated clips, Cosmos-H-Surgical on the left and SurgEvent on the right"></video>
+<div class="regions" aria-hidden="true" hidden><div><i></i></div><div><i></i></div></div>
 <span class="badge base">Cosmos-H-Surgical</span><span class="badge ours">SurgEvent <span>(Ours)</span></span>
 <button class="overlay" aria-label="Play or pause comparison"><svg><use href="#play"/></svg></button>
 </div>
