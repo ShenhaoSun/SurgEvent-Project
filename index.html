@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SurgEvent generates surgical video from an initial frame and hierarchical descriptions of instrument actions, tissue interactions and event timing.">
+<title>SurgEvent | Surgical Video Generation via Hierarchical Event Representations and Looped Refinement</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body id="overview">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 40 40"><path d="M4 24v-8m6 14V10m6 26V4m6 24V12m6 20V8m6 17V15" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14a9 9 0 1 1-10.8-10.7A7 7 0 0 0 20.7 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="2.5" d="M6 4v16l14-8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14m9-14v14"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.11.79-.25.79-.55v-2.1c-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.75 2.68 1.24 3.34.95.1-.74.4-1.24.73-1.53-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.77.12 3.06a4.47 4.47 0 0 1 1.19 3.1c0 4.42-2.7 5.39-5.27 5.67.42.36.78 1.06.78 2.14v3.11c0 .3.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="M5 5v14l10-7ZM19 5v14" fill="currentColor"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><path d="m10 14 4-4M9 7l3-3a5.65 5.65 0 0 1 8 8l-3 3m-2 2-3 3a5.65 5.65 0 0 1-8-8l3-3"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><path d="M12 2v20M9 5H5Q3 5 3 7v10q0 2 2 2h4m6 0h4q2 0 2-2V7q0-2-2-2h-4"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg>
+<a class="skipLink" href="#demo">Skip to video</a>
+<header><div class="wrap nav">
+<a class="brand" href="#overview"><svg><use href="#logo"/></svg>SurgEvent</a>
+<nav aria-label="Main"><a href="#demo">Video</a><a href="#examples">Examples</a><a href="#method">Method</a><a href="#results">Results</a></nav>
+<button type="button" class="icon theme" aria-label="Switch to dark theme"><svg><use href="#moon"/></svg></button>
+</div></header>
+<main>
+<section class="hero" aria-label="Project overview">
+<h1><img src="assets/surgevent.png" alt="SurgEvent" width="2098" height="749" fetchpriority="high"></h1>
+<div class="wrap">
+<p class="subtitle">Surgical Video Generation via Hierarchical<br class="desktop"> Event Representations and Looped Refinement</p>
+<ul class="authors" aria-label="Authors in publication order">
+<li>Shenhao Sun<sup>1,*</sup></li>
+<li>Bohan Li<sup>2,*</sup></li>
+<li>Yasheng SUN<sup>3,*</sup></li>
+<li>Pengfei Guo<sup>4</sup></li>
+<li>Xiaozhen Wang<sup>5</sup></li>
+<li>Mai Rongyun<sup>6</sup></li>
+<li>Daguang Xu<sup>4,✉︎</sup></li>
+<li>Yueming Jin<sup>1,✉︎</sup></li>
+</ul>
+<div class="affiliations" aria-label="Author affiliations">
+<span><sup>1</sup>National University of Singapore</span>
+<span><sup>2</sup>Shanghai Jiao Tong University</span>
+<span><sup>3</sup>Institute of Science Tokyo</span>
+<span><sup>4</sup>NVIDIA</span>
+<span><sup>5</sup>Southern Medical University</span>
+<span><sup>6</sup>Guangxi Medical University</span>
+</div>
+<p class="authorship"><span><b>*</b> Co-first authors</span><span><b>✉︎</b> Co-corresponding authors</span></p>
+</div>
+<div class="institutionBand">
+<div class="wrap institutions" role="group" aria-label="Affiliated institutions">
+<a href="https://www.nus.edu.sg/" target="_blank" rel="noreferrer"><img src="assets/nus.png" alt="National University of Singapore"></a>
+<a href="https://www.sjtu.edu.cn/" target="_blank" rel="noreferrer"><img src="assets/sjtu.png" alt="Shanghai Jiao Tong University"></a>
+<a href="https://www.isct.ac.jp/en" target="_blank" rel="noreferrer"><img src="assets/science-tokyo.svg" alt="Institute of Science Tokyo"></a>
+<a href="https://www.nvidia.com/" target="_blank" rel="noreferrer"><img src="assets/nvidia.svg" alt="NVIDIA"></a>
+<a href="https://www.smu.edu.cn/" target="_blank" rel="noreferrer"><span class="smuMark"><img src="assets/smu.png" alt="南方医科大学 · Southern Medical University"><img src="assets/smu.png" alt=""></span></a>
+<a href="https://www.gxmu.edu.cn/" target="_blank" rel="noreferrer"><img src="assets/gxmu.png" alt="Guangxi Medical University"></a>
+</div>
+</div>
+<div class="wrap intro">
+<p class="summary"><strong>SurgEvent</strong> generates video from one surgical frame, a description of the action and a target event time.</p>
+<div class="actions" role="group" aria-label="Project resources">
+<a href="#demo" data-demo class="pill main" aria-label="Watch video"><svg><use href="#play"/></svg><span>Watch video</span><span class="short">Video</span></a>
+<a href="#examples" class="pill explore" aria-label="Explore examples"><svg><use href="#compare"/></svg><span>Explore examples</span><span class="short">Examples</span></a>
+<a class="pill" data-resource="code" href="https://github.com/ShenhaoSun/SurgEvent-Project" target="_blank" rel="noopener noreferrer" aria-label="Code on GitHub"><svg aria-hidden="true"><use href="#code"/></svg>Code</a>
+<button class="pill" data-resource="model"><svg><use href="#cube"/></svg>Model<svg class="lock"><use href="#lock"/></svg></button>
+</div>
+</div>
+</section>
+<section class="wrap story" id="demo" aria-labelledby="demoTitle">
+<div class="presentation">
+<div class="film">
+<video playsinline id="fullDemo" preload="none" poster="assets/cover.jpg" src="assets/presentation.mp4" aria-label="Narrated SurgEvent research presentation"></video>
+<button id="startFilm" aria-label="Play the narrated SurgEvent presentation"><span><svg><use href="#play"/></svg></span></button>
+</div>
+<div class="chapterPanel">
+<div class="chapterHeader"><div class="kicker">Project video</div>
+<h2 class="demoTitle" id="demoTitle">SurgEvent<br> in <em>Action</em><svg viewBox="0 0 100 36" aria-hidden="true" focusable="false">
+<defs><linearGradient id="demoPulse"><stop stop-color="#298aff"/><stop offset="1" stop-color="#17b7e0" stop-opacity=".24"/></linearGradient></defs>
+<path d="M3 19H21L27 14L33 19H40L47 4L55 32L63 12L68 19H97" stroke="url(#demoPulse)" stroke-width="2.8"/>
+<circle cx="3" cy="19" r="3" fill="#298aff" stroke="none"/>
+</svg></h2>
+</div>
+<div class="chapters" role="group" aria-label="Jump to video chapter">
+<button data-time="0" aria-pressed="true"><span>00:00</span>Overview</button>
+<button data-time="25"><span>00:25</span>Generation</button>
+<button data-time="43"><span>00:43</span>Comparisons</button>
+<button data-time="125"><span>02:05</span>Ablations</button>
+</div>
+</div>
+</div>
+</section>
+<section class="wrap viewer" id="examples" aria-label="Video comparison">
+<div class="sectionIntro">
+<div><div class="kicker">Examples</div>
+<h2>Side-by-side comparisons</h2></div>
+<p class="lead">Both models start from the same frame. Choose a case and select the orange marker to compare the videos at the target time.</p>
+</div>
+<div class="caseList" role="group" aria-label="All five examples"></div>
+<div class="player" id="player">
+<div class="playerTop">
+<h3><svg><use href="#compare"/></svg>Video comparison</h3>
+<div class="choose">
+<button type="button" class="icon back" id="previous" aria-label="Previous case"><svg><use href="#chev"/></svg></button>
+<div class="selector"><select id="case" aria-label="Select example"></select><svg><use href="#chev"/></svg></div>
+<button type="button" class="icon" id="next" aria-label="Next case"><svg><use href="#chev"/></svg></button>
+</div>
+<button type="button" class="icon" id="share" aria-label="Copy link to this case" title="Copy case link"><svg><use href="#copy"/></svg></button>
+</div>
+<div class="screen" id="screen">
+<video id="comparison" muted loop playsinline preload="metadata" aria-label="Synchronized generated clips, Cosmos-H-Surgical on the left and SurgEvent on the right"></video>
+<span class="badge base">Cosmos-H-Surgical</span><span class="badge ours">SurgEvent <span>(Ours)</span></span>
+<button class="overlay" aria-label="Play or pause comparison"><svg><use href="#play"/></svg></button>
+</div>
+<div class="controls">
+<button class="icon" id="toggle" aria-label="Play"><svg><use href="#play"/></svg></button>
+<button class="icon back frame" id="frameBack" aria-label="Previous frame"><svg><use href="#skip"/></svg></button>
+<button class="icon frame" id="frameNext" aria-label="Next frame"><svg><use href="#skip"/></svg></button>
+<output id="counter" aria-live="off">0.00 <span>/ 5.81 s</span></output>
+<div class="track">
+<input id="seek" type="range" min="0" max="92" step="1" value="0" aria-label="Video timeline in frames">
+<button id="marker" type="button" aria-label="Jump to the target onset"><span></span></button>
+</div>
+<div class="selector rate"><select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><svg><use href="#chev"/></svg></div>
+<button id="expandBtn" class="icon" aria-label="Enlarge comparison"><svg><use href="#expand"/></svg></button>
+</div>
+<div class="look"><button id="jump"><svg><use href="#pin"/></svg><span></span></button><p id="lookText" aria-live="polite"></p></div>
+</div>
+<p class="note">Both videos are generated. The ≈ symbol marks times estimated from the demo. We removed pauses for narration.</p>
+</section>
+<section class="wrap story" id="method">
+<div class="sectionIntro">
+<div><div class="kicker">Method</div>
+<h2>How SurgEvent works</h2></div>
+<p class="lead">SurgEvent links tool motion to a tissue interaction and a target time. It revisits four transformer layers to refine the video without adding parameters.</p>
+</div>
+<figure class="paperFigure" id="architecture">
+<button class="figureArt" type="button" aria-label="Enlarge model architecture" aria-haspopup="dialog">
+<img src="assets/architecture.png" width="2969" height="1094" loading="lazy" alt="A video transformer combines image and text inputs with time-to-event cues. Layers 17 to 20 reuse their weights for two Euler half-steps each.">
+<img src="assets/architecture.png" width="2969" height="1094" loading="lazy" alt="">
+<span><svg aria-hidden="true"><use href="#expand"/></svg>Enlarge</span>
+</button>
+<figcaption><strong>Model architecture</strong> Time-to-event reaches zero at the target frame and becomes negative afterward. Layers 17–20 each refine the video features twice with the same weights, keeping the sampling time and conditions fixed.</figcaption>
+</figure>
+<details class="walkthrough"><summary>Walk through the tissue fold example</summary>
+<div class="foldDemo">
+<div class="foldMedia">
+<div class="foldScreen">
+<video muted playsinline preload="none" id="foldFilm" aria-label="SurgEvent generated tissue fold example"></video>
+<span>SurgEvent · Generated</span>
+</div>
+<div class="foldControls">
+<button type="button" id="foldPlay" aria-label="Play tissue fold example"><svg><use href="#play"/></svg></button>
+<div class="foldTrack">
+<input type="range" id="foldSeek" min="0" max="5.8125" step="0.01" value="0" aria-label="Tissue fold video time in seconds">
+<button type="button" id="foldMark" aria-label="Jump to the target time of 1.84 seconds"></button>
+</div>
+<span class="foldClock"><b id="foldTime">0.00</b> / <span id="foldDuration">5.81</span> s</span>
+</div>
+<div class="foldTiming">
+<button type="button" id="foldTarget"><svg aria-hidden="true"><use href="#pin"/></svg>Jump to 1.84 s</button>
+<span>Time to event <b id="foldTTE">+1.84 s</b></span>
+</div>
+</div>
+<div class="methodDisplay">
+<h3>Event description</h3>
+<div class="hierarchy" role="group" aria-label="Explore the event description">
+<button data-level="0" aria-pressed="false"><span>Scene</span>Raised tissue fold</button>
+<button data-level="1" aria-pressed="false"><span>Action</span>Right instrument withdraws</button>
+<button data-level="2" aria-pressed="false"><span>Interaction</span>Tip leaves the slit margin</button>
+<button data-level="3" aria-pressed="true"><span>Event</span>Bleeding · target 1.84 s</button>
+</div>
+<p class="explain" id="levelNote" aria-live="polite"></p>
+</div>
+</div>
+</details>
+<details id="teaser"><summary>Surgical event annotations and overview</summary>
+<figure class="paperFigure">
+<button class="figureArt" type="button" aria-label="Enlarge SurgEvent overview" aria-haspopup="dialog">
+<img src="assets/teaser.png" loading="lazy" width="2969" height="1339" alt="Scene, action and interaction descriptions guide generation from one frame. Experts annotate bleeding and bile leakage in recorded surgical clips.">
+<img src="assets/teaser.png" loading="lazy" width="2969" height="1339" alt="">
+<span><svg aria-hidden="true"><use href="#expand"/></svg>Enlarge</span>
+</button>
+<figcaption><strong>SurgEvent overview</strong> SurgEvent links each action to a tool–tissue interaction and an event time. In the recorded examples, red outlines mark the target frames and green boxes locate the bleeding or bile leakage.</figcaption>
+</figure>
+</details>
+<details><summary>Training and inference settings</summary>
+<p>We fine-tune the query, key, value and output projections in all 36 generation-stream layers of Cosmos-H-Surgical. The surgical LoRA and other weights stay frozen.</p>
+<dl><div><dt>Training set</dt><dd>697 clips</dd></div><div><dt>Hardware</dt><dd>4 × NVIDIA L20</dd></div><div><dt>Checkpoint</dt><dd>Step 1,600 of 2,000</dd></div><div><dt>Output</dt><dd>832 × 480 at 16 fps</dd></div></dl>
+<p>Training uses an effective batch of 8. Inference uses 50 UniPC steps, guidance 3 and shift 5 to generate 93 frames.</p></details>
+</section>
+<section class="wrap story" id="results">
+<div class="sectionIntro">
+<div><div class="kicker">Results</div>
+<h2>Bleeding onset accuracy</h2></div>
+<p class="lead">SurgEvent generated bleeding within one second of the annotated onset in <strong>31 of 46 clips</strong>, compared with 25 for Cosmos-H-Surgical.</p>
+</div>
+<div class="highlights" role="group" aria-label="Selected results compared with Cosmos-H-Surgical">
+<div><span>Bleeding presence</span><strong>84.78<small>%</small></strong><p>46 clips <b>+23.91 pp</b></p></div>
+<div><span>Onset within ±1 s</span><strong>67.39<small>%</small></strong><p>46 clips <b>+13.04 pp</b></p></div>
+<div><span>FID ↓</span><strong>47.84</strong><p>50 clips <b>−6.69%</b></p></div>
+<div><span>FVD ↓</span><strong>572.70</strong><p>50 clips <b>−4.79%</b></p></div>
+</div>
+<p class="metricNote">Changes compare SurgEvent with Cosmos-H-Surgical on gastric bypass clips. For bleeding metrics, pp denotes percentage points.</p>
+<div class="chartBox">
+<div class="chartHead"><h3 id="metric">Onset accuracy</h3><div class="choices" role="group" aria-label="Onset tolerance or event presence"><button>±0.5 s</button><button aria-pressed="true">±1 s</button><button>±2 s</button><button>Presence</button></div></div>
+<div class="bars" id="bars"></div>
+<p id="finding" aria-live="polite"></p>
+</div>
+<p class="note">Of the 50 gastric bypass clips, 46 showed bleeding. The authors and physicians assessed onset timing for those 46 cases (supplementary Table S1). Missing events count as misses. Presence counts visible bleeding at any time.</p>
+<details open><summary>Video quality and transfer to a different procedure</summary>
+<p>We evaluated the same checkpoint on 50 gastric bypass clips and 33 in-house cholecystectomy clips. We used no additional training for the second procedure.</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Procedure</th><th scope="col">Method</th><th scope="col">FID ↓</th><th scope="col">FVD ↓</th><th scope="col">Subject consistency ↑</th></tr></thead>
+<tbody><tr><th rowspan="2" scope="rowgroup">Gastric bypass</th><td data-label="Method">Cosmos-H-Surgical</td><td data-label="FID ↓">51.27</td><td data-label="FVD ↓">601.54</td><td data-label="Subject consistency ↑">0.91474</td></tr>
+<tr class="best"><td data-label="Method">SurgEvent</td><td data-label="FID ↓">47.84</td><td data-label="FVD ↓">572.70</td><td data-label="Subject consistency ↑">0.92419</td></tr>
+<tr><th rowspan="2" scope="rowgroup">Cholecystectomy</th><td data-label="Method">Cosmos-H-Surgical</td><td data-label="FID ↓">65.31</td><td data-label="FVD ↓">1090.53</td><td data-label="Subject consistency ↑">0.92835</td></tr>
+<tr class="best"><td data-label="Method">SurgEvent</td><td data-label="FID ↓">63.57</td><td data-label="FVD ↓">937.57</td><td data-label="Subject consistency ↑">0.92909</td></tr></tbody></table></div>
+<p class="note">Selected metrics from Table 1. Lower FID and FVD indicate closer feature distributions to the real videos. Higher subject consistency indicates a more stable subject across frames.</p>
+</details>
+</section>
+</main>
+<footer><div class="wrap">
+<div><a class="brand" href="#overview"><svg><use href="#logo"/></svg>SurgEvent</a><p>Research preview · For video synthesis research only</p></div>
+<div class="footerLinks" role="navigation" aria-label="Footer"><a href="#demo">Video</a><a href="#examples">Examples</a><a href="#method">Method</a><a href="#results">Results</a><a href="#overview">Back to top</a></div>
+</div></footer>
+<dialog id="figureViewer" aria-labelledby="figureTitle">
+<div class="dialogHeader">
+<h2 id="figureTitle"></h2>
+<button type="button" id="figureZoom">Zoom in</button>
+<button type="button" class="icon dismiss" aria-label="Close figure" autofocus><svg><use href="#close"/></svg></button>
+</div>
+<div class="figureViewport" tabindex="0" role="region" aria-label="Full figure"><img alt=""></div>
+</dialog>
+<dialog id="access" aria-labelledby="accessTitle">
+<div class="dialogHeader"><h2 id="accessTitle">Model</h2><button class="icon dismiss" aria-label="Close details"><svg><use href="#close"/></svg></button></div>
+<div class="details"><div class="private"><svg><use href="#lock"/></svg>Private checkpoint</div><h3>SurgEvent</h3><p>The model weights are currently private. The public repository includes an example input and a CPU walkthrough of the method.</p><a class="pill main" href="https://github.com/ShenhaoSun/SurgEvent-Project#quick-start" target="_blank" rel="noopener noreferrer">View walkthrough on GitHub</a></div>
+</dialog>
+<div id="toast" role="status"></div>
+</body></html>
