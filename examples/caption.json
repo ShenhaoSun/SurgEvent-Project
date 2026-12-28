@@ -1,0 +1,50 @@
+{
+  "subjects": [
+    {
+      "description": "A laparoscopic grasper and a fold of moist soft tissue.",
+      "location": "The grasper enters the endoscopic view from the left and contacts the central tissue fold.",
+      "relationship": "The grasper holds the tissue fold during traction."
+    }
+  ],
+  "background_setting": "An internal laparoscopic operative cavity, illuminated by the endoscope.",
+  "context": "The requested sequence shows tissue traction followed by a localized bleeding event.",
+  "actions": [
+    {
+      "time": "0.0-2.0 seconds",
+      "description": "The grasper holds the fold and draws it toward the left.",
+      "physical_description": {
+        "interaction": "Maintained grasper contact pulls the held fold leftward and stretches the adjacent tissue."
+      }
+    },
+    {
+      "time": "2.0-5.75 seconds",
+      "description": "Localized red bleeding appears at the traction site and spreads over the adjacent tissue surface.",
+      "physical_description": {
+        "interaction": "The grasper maintains contact as blood spreads from the tissue surface near the held fold."
+      },
+      "event_timing": {
+        "event_type": "Bleeding",
+        "time_reference": "seconds_from_clip_start",
+        "source_annotated_start_seconds": 2.0
+      }
+    }
+  ],
+  "segments": [
+    {
+      "segment_index": 1,
+      "time_range": "0.0-2.0 seconds",
+      "description": "The grasper establishes sustained traction on the tissue fold."
+    },
+    {
+      "segment_index": 2,
+      "time_range": "2.0-5.75 seconds",
+      "description": "Blood appears at the traction site and spreads while the grasper remains in contact."
+    }
+  ],
+  "temporal_caption": "The grasper holds and retracts a tissue fold. At 2.0 seconds, localized bleeding begins near the contact site and spreads across the adjacent surface while traction continues.",
+  "cinematography": "A fixed close laparoscopic view with the instrument and tissue contact site in frame.",
+  "style_medium": "Laparoscopic surgical video.",
+  "resolution": "832x480",
+  "fps": 16,
+  "duration": 5.8125
+}
