@@ -48,6 +48,14 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(json.loads(data["prompt"]),
                              json.loads(caption.read_text(encoding="utf-8")))
             self.assertEqual((data["num_frames"], data["fps"]), (93, 16))
+            self.assertEqual((data["num_steps"], data["guidance"], data["shift"]),
+                             (50, 3.0, 5.0))
+
+    def test_cpu_walkthrough(self):
+        result = subprocess.run([sys.executable, "-S", str(ROOT / "demo.py")],
+                                capture_output=True, text=True, check=True)
+        for t, delta in (("1.34", "+0.50"), ("1.84", "+0.00"), ("2.34", "-0.50")):
+            self.assertIn(f"Video time {t} s | TTE {delta} s", result.stdout)
 
     def test_tensor_and_freezing(self):
         try:
@@ -114,6 +122,40 @@ class InputTests(unittest.TestCase):
                 event = self.caption["actions"][1]["event_timing"]
                 event["source_annotated_start_seconds"] = invalid
                 self.check_rejected(self.prepare(self.caption), "onset")
+
+    def test_missing_interaction(self):
+        action = self.caption["actions"][0]
+        del action["physical_description"]
+        self.check_rejected(self.prepare(self.caption), "physical_description")
+        for physical in (None, {}, {"interaction": " "}):
+            with self.subTest(physical=physical):
+                action["physical_description"] = physical
+                self.check_rejected(self.prepare(self.caption), "physical_description")
+
+    def test_clip_relative_time_required(self):
+        event = self.caption["actions"][1]["event_timing"]
+        del event["time_reference"]
+        self.check_rejected(self.prepare(self.caption), "time_reference")
+        event["time_reference"] = "seconds_from_action_start"
+        self.check_rejected(self.prepare(self.caption), "time_reference")
+
+    def test_invalid_action_interval(self):
+        for interval in ("not a time", "-1-2 seconds", "2-2 seconds", "3-1 seconds",
+                         "1-6 seconds", "1-2 minutes"):
+            with self.subTest(interval=interval):
+                self.caption["actions"][1]["time"] = interval
+                self.check_rejected(self.prepare(self.caption), "actions[1].time")
+
+    def test_out_of_order_actions(self):
+        self.caption["actions"].reverse()
+        self.check_rejected(self.prepare(self.caption), "chronological")
+
+    def test_event_outside_action(self):
+        for onset in (1.0, 3.5):
+            with self.subTest(onset=onset):
+                event = self.caption["actions"][1]["event_timing"]
+                event["source_annotated_start_seconds"] = onset
+                self.check_rejected(self.prepare(self.caption), "within the action")
 
     def test_sidecar_and_overwrite_protection(self):
         result = self.prepare({"caption_json": json.dumps(self.caption)})

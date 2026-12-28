@@ -1,47 +1,64 @@
 {
   "subjects": [
     {
-      "description": "A laparoscopic grasper and a fold of moist soft tissue.",
-      "location": "The grasper enters the endoscopic view from the left and contacts the central tissue fold.",
-      "relationship": "The grasper holds the tissue fold during traction."
+      "description": "A left instrument holding a raised tissue fold.",
+      "location": "The instrument enters from the left and holds the upper edge of the fold.",
+      "relationship": "It stabilizes the fold while the right instrument moves."
+    },
+    {
+      "description": "A right instrument with a jawed tip.",
+      "location": "The tip touches a narrow slit on the front of the fold.",
+      "relationship": "The tip withdraws from the slit while the left instrument maintains its hold."
     }
   ],
   "background_setting": "An internal laparoscopic operative cavity, illuminated by the endoscope.",
-  "context": "The requested sequence shows tissue traction followed by a localized bleeding event.",
+  "context": "A raised tissue fold is held on the left as the right instrument withdraws from a slit.",
   "actions": [
     {
-      "time": "0.0-2.0 seconds",
-      "description": "The grasper holds the fold and draws it toward the left.",
+      "time": "0.0-1.25 seconds",
+      "description": "The left instrument holds the fold as the right tip moves along the slit.",
       "physical_description": {
-        "interaction": "Maintained grasper contact pulls the held fold leftward and stretches the adjacent tissue."
+        "interaction": "The fold stays raised and the right tip remains in contact with the slit margin."
       }
     },
     {
-      "time": "2.0-5.75 seconds",
-      "description": "The grasper holds the fold under tension.",
+      "time": "1.25-3.0 seconds",
+      "description": "The right instrument withdraws from the slit.",
       "physical_description": {
-        "interaction": "The jaws stretch the fold as blood spreads at the contact site."
+        "interaction": "The right tip leaves the slit margin while the left instrument holds the fold."
       },
       "event_timing": {
         "event_type": "Bleeding",
         "time_reference": "seconds_from_clip_start",
-        "source_annotated_start_seconds": 2.0
+        "source_annotated_start_seconds": 1.84
+      }
+    },
+    {
+      "time": "3.0-5.75 seconds",
+      "description": "The right instrument moves out of view.",
+      "physical_description": {
+        "interaction": "The left instrument keeps the fold raised as blood spreads below the slit."
       }
     }
   ],
   "segments": [
     {
       "segment_index": 1,
-      "time_range": "0.0-2.0 seconds",
-      "description": "The grasper establishes sustained traction on the tissue fold."
+      "time_range": "0.0-1.25 seconds",
+      "description": "The left instrument holds the fold and the right tip touches the slit."
     },
     {
       "segment_index": 2,
-      "time_range": "2.0-5.75 seconds",
-      "description": "Blood appears at the traction site and spreads while the grasper remains in contact."
+      "time_range": "1.25-3.0 seconds",
+      "description": "Bleeding begins at the slit as the right tip withdraws."
+    },
+    {
+      "segment_index": 3,
+      "time_range": "3.0-5.75 seconds",
+      "description": "Blood spreads down the raised fold."
     }
   ],
-  "temporal_caption": "The grasper holds and retracts a tissue fold. At 2.0 seconds, localized bleeding begins near the contact site and spreads across the adjacent surface while traction continues.",
+  "temporal_caption": "The left instrument holds a raised tissue fold. As the right tip withdraws, bleeding begins at the slit at 1.84 seconds from the start of the clip. Blood spreads down the fold.",
   "cinematography": "A fixed close laparoscopic view with the instrument and tissue contact site in frame.",
   "style_medium": "Laparoscopic surgical video.",
   "resolution": "832x480",

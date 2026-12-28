@@ -2,10 +2,13 @@
 """Wrap a native caption JSON (or caption_json sidecar) as a Cosmos I2V input."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 FRAMES = 93
 FPS = 16
+CLIP_SECONDS = FRAMES / FPS
+INTERVAL = re.compile(r'(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*(?:s|seconds?)')
 
 
 def check_image(path):
@@ -30,6 +33,17 @@ def require_text(value, field):
         raise ValueError(f'{field} must be a non-empty string')
 
 
+def read_interval(value, field):
+    require_text(value, field)
+    match = INTERVAL.fullmatch(value.strip())
+    if not match:
+        raise ValueError(f'{field} must be a range such as "1.25-3.0 seconds"')
+    start, end = map(float, match.groups())
+    if not 0 <= start < end <= CLIP_SECONDS:
+        raise ValueError(f'{field} must satisfy 0 <= start < end <= {CLIP_SECONDS} s')
+    return start, end
+
+
 def read_caption(path):
     """Read the example schema, including captions wrapped in a sidecar."""
     caption = json.loads(path.read_text(encoding='utf-8-sig'))
@@ -46,24 +60,31 @@ def read_caption(path):
         if not isinstance(items, list) or not items or not all(
                 isinstance(item, dict) and item for item in items):
             raise ValueError(f'{field} must be a non-empty array of objects')
+    previous_start = 0.0
     for index, action in enumerate(caption['actions']):
         key = f'actions[{index}]'
-        for field in ('time', 'description'):
-            require_text(action.get(field), f'{key}.{field}')
+        start, end = read_interval(action.get('time'), f'{key}.time')
+        if start < previous_start:
+            raise ValueError(f'{key}.time must be in chronological order')
+        previous_start = start
+        require_text(action.get('description'), f'{key}.description')
         physical = action.get('physical_description')
-        if physical is not None:
-            if not isinstance(physical, dict):
-                raise ValueError(f'{key}.physical_description must be an object')
-            require_text(physical.get('interaction'), f'{key}.physical_description.interaction')
+        if not isinstance(physical, dict):
+            raise ValueError(f'{key}.physical_description must be an object')
+        require_text(physical.get('interaction'), f'{key}.physical_description.interaction')
         event = action.get('event_timing')
         if event is None:
             continue
         if not isinstance(event, dict):
             raise ValueError(f'{key}.event_timing must be an object')
         require_text(event.get('event_type'), f'{key}.event_timing.event_type')
+        if event.get('time_reference') != 'seconds_from_clip_start':
+            raise ValueError(f'{key}.event_timing.time_reference must be seconds_from_clip_start')
         onset = event.get('source_annotated_start_seconds')
-        if type(onset) not in (float, int) or not 0 <= onset < FRAMES / FPS:
-            raise ValueError(f'{key} onset must be within the clip (0 to <{FRAMES / FPS} s)')
+        if type(onset) not in (float, int) or not 0 <= onset < CLIP_SECONDS:
+            raise ValueError(f'{key} onset must be within the clip (0 to <{CLIP_SECONDS} s)')
+        if not start <= onset <= end:
+            raise ValueError(f'{key} onset must fall within the action interval')
     return caption
 
 

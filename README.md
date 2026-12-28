@@ -21,7 +21,7 @@
 - **Event conditioning** ties the requested onset to an instrument action and its effect on tissue.
 - **Looped refinement** reuses four transformer layers at inference without adding trainable parameters.
 
-This repository includes a generated example and a CPU walkthrough. Generating new videos requires separate model weights and an inference runtime.
+This repository includes a generated clip, an input preparation script and a CPU walkthrough of the method. The training pipeline, model weights and end-to-end video inference runtime are not included.
 
 ## Video
 
@@ -29,44 +29,54 @@ This repository includes a generated example and a CPU walkthrough. Generating n
   <img src="assets/tissue-fold.gif" width="540" alt="Generated laparoscopic sequence in which one instrument holds a tissue fold while the other withdraws">
 </p>
 
-The prompt requests bleeding at **1.84 s**. Watch the slit as the right tip withdraws and the left instrument holds the fold. This GIF is a resampled excerpt from the generated video.
+Watch the slit as the right instrument withdraws and the left instrument holds the tissue fold. The requested bleeding onset is **1.84 s** from the start of the clip. This GIF is a resampled excerpt from the supplementary video.
 
 ## Method
 
-![SurgEvent architecture from a reference frame and structured description to a generated clip](assets/method_overview.svg)
+![SurgEvent conditions a video Transformer on the first frame and structured events with timing, refines layers 17–20, then uses UniPC and a VAE to generate video.](assets/method_overview.png)
 
-### 1. Link an event to an action
+*The paper’s architecture diagram shows how event timing enters the text condition and how each selected layer reuses its weights. Frame thumbnails are schematic.*
 
-In a **separate synthetic example**, a grasper maintains traction on a tissue fold. The second action in `examples/caption.json` ties bleeding to that contact site and sets the onset to **2.0 s** from the start of the clip.
+### 1. Hierarchical event representation
+
+The scene identifies the instruments and tissue. Each action groups a time interval, instrument behavior and physical interaction with an optional event type and onset. In the clip above, the bleeding event belongs to the withdrawal of the right instrument.
+
+The second action in `examples/caption.json` illustrates this association. We reconstructed the description and estimated the action boundaries from the supplementary video for this walkthrough. The **1.84 s target** comes directly from the on-screen annotation.
 
 ```json
 {
-  "time": "2.0-5.75 seconds",
-  "description": "The grasper holds the fold under tension.",
+  "time": "1.25-3.0 seconds",
+  "description": "The right instrument withdraws from the slit.",
   "physical_description": {
-    "interaction": "The jaws stretch the fold as blood spreads at the contact site."
+    "interaction": "The right tip leaves the slit margin while the left instrument holds the fold."
   },
   "event_timing": {
     "event_type": "Bleeding",
     "time_reference": "seconds_from_clip_start",
-    "source_annotated_start_seconds": 2.0
+    "source_annotated_start_seconds": 1.84
   }
 }
 ```
 
-The full JSON also describes the scene, instruments and preceding action. `examples/prepare_input.py` pairs this description with a reference frame for the backbone’s text interface.
+**Time-to-Event (TTE)** expresses how far video time $t$ is from the target onset $\tau_j$ of the event linked to action $j$. Both times are measured in seconds from the start of the clip.
 
-### 2. Adapt the surgical backbone
+$$\Delta_j(t) = \tau_j - t$$
 
-`surgevent/adaptation.py` selects the generation-stream query, key, value and output matrices in all 36 transformer layers of Cosmos-H-Surgical. The remaining parameters, including the original surgical LoRA, stay frozen.
+At 1.34 s, the target is 0.50 s away. At 1.84 s, TTE is zero. At 2.34 s, it is −0.50 s. These values describe the requested timing, independent of when bleeding becomes visible in the generated video.
 
-### 3. Refine the hidden state at inference
+`examples/prepare_input.py` packages the full description, including the target onset, as a prompt for the backbone’s native text interface. The CPU walkthrough calculates TTE for illustration.
 
-`surgevent/refinement.py` evaluates each of layers 17–20 twice. For a layer $L$ and hidden state $h$, each half-step computes
+### 2. Backbone adaptation
 
-$$h \leftarrow h + \tfrac{1}{2}\big(L(h) - h\big).$$
+SurgEvent adapts Cosmos-H-Surgical v0.3.1 using masked flow matching on paired clips and descriptions. `surgevent/adaptation.py` selects the generation-stream query, key, value and output projections in all 36 Transformer layers. The Surgical LoRA and all other weights stay frozen. Training uses one evaluation per layer.
 
-The second evaluation uses the updated state. The conditioning and diffusion timestep stay fixed. This changes the number of layer calls per decoder pass from 36 to 40 while leaving the outer UniPC schedule unchanged.
+### 3. Looped Transformer refinement
+
+`surgevent/refinement.py` applies two Euler half-steps to each of layers 17–20 at inference. For a complete layer $B_k$ and hidden state $h$, the update is
+
+$$h^{(r+1)} = \tfrac{1}{2}h^{(r)} + \tfrac{1}{2}B_k(h^{(r)}), \quad r = 0,1.$$
+
+The second evaluation reuses the same weights on the intermediate state. Conditioning and diffusion time stay fixed. Each backbone pass takes **40 layer calls instead of 36**. The outer sampler still runs 50 UniPC steps with guidance 3.0 and shift 5.0. The frozen VAE decodes 93 frames at 16 FPS and 832 × 480 resolution.
 
 ## Quick start
 
@@ -81,7 +91,7 @@ python demo.py
 python -m unittest discover -s tests -v
 ```
 
-Look for **144 projection matrices** and **36 → 40 layer calls**. In the second trace, each of layers 17–20 appears twice. With PyTorch installed, the tests also check tensor precision and parameter freezing.
+Look for the **1.84 s** target, signed TTE values, **144 projection matrices** (36 layers × 4 projections) and **36 → 40 layer calls**. The walkthrough uses expected projection shapes without loading a checkpoint. With PyTorch installed, the tests also check tensor precision and parameter freezing.
 
 ### Prepare a model input
 
@@ -91,7 +101,7 @@ Place your reference image at `frame.png` in the repository root, or replace tha
 python examples/prepare_input.py --image frame.png --caption examples/caption.json --output input.json
 ```
 
-The script checks the image header and caption structure. If Pillow is installed, it also decodes the image. The output includes your local image path.
+The script checks the image header and, when Pillow is installed, decodes the image. Use chronological action intervals in seconds, such as `1.25-3.0 seconds`, and describe the physical interaction for each action. For this example format, an event onset must fall within its action and use `seconds_from_clip_start`. The output includes your local image path.
 
 ## Citation
 
