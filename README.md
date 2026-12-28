@@ -13,7 +13,7 @@
   <sub><sup>&#42;</sup>&nbsp;Equal&nbsp;contribution · <sup>✉︎</sup>&nbsp;Corresponding&nbsp;authors</sub>
 </p>
 <p align="center">
-  <sub>Project&nbsp;Page&nbsp;(soon)&nbsp;│&nbsp;Paper&nbsp;(soon) │ <strong><a href="#video">Video</a>&nbsp;│&nbsp;<a href="#citation">Citation</a></strong></sub>
+  <sub><strong><a href="https://shenhaosun.github.io/SurgEvent-Project/">Project&nbsp;Page</a></strong>&nbsp;│&nbsp;Paper&nbsp;(soon) │ <strong><a href="#video">Video</a>&nbsp;│&nbsp;<a href="#citation">Citation</a></strong></sub>
 </p>
 
 **SurgEvent** generates a surgical video from a reference frame and a structured event description.
