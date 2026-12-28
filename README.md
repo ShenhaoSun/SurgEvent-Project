@@ -1,31 +1,32 @@
 <p align="center">
-  <img src="assets/surgevent.png" width="820" alt="SurgEvent — Surgical Video Generation via Hierarchical Event Representations and Looped Refinement">
+  <img src="assets/surgevent.png" width="700" alt="SurgEvent — Surgical Video Generation via Hierarchical Event Representations and Looped Refinement">
 </p>
 <p align="center">
-  Shenhao Sun<sup>1,*</sup> · Bohan Li<sup>2,*</sup> · Yasheng SUN<sup>3,*</sup> · Pengfei Guo<sup>4</sup><br>
-  Xiaozhen Wang<sup>5</sup> · Mai Rongyun<sup>6</sup> · Daguang Xu<sup>4,✉</sup> · Yueming Jin<sup>1,✉</sup>
+  <strong>Shenhao Sun<sup>1,&#42;</sup></strong> · <strong>Bohan Li<sup>2,&#42;</sup></strong> · <strong>Yasheng SUN<sup>3,&#42;</sup></strong> · <strong>Pengfei Guo<sup>4</sup></strong><br>
+  <strong>Xiaozhen Wang<sup>5</sup></strong> · <strong>Mai Rongyun<sup>6</sup></strong> · <strong>Daguang Xu<sup>4,✉</sup></strong> · <strong>Yueming Jin<sup>1,✉</sup></strong>
 </p>
 <p align="center">
-  <sub><sup>1</sup> National University of Singapore &nbsp; · &nbsp; <sup>2</sup> Shanghai Jiao Tong University &nbsp; · &nbsp; <sup>3</sup> Institute of Science Tokyo</sub><br>
-  <sub><sup>4</sup> NVIDIA &nbsp; · &nbsp; <sup>5</sup> Southern Medical University &nbsp; · &nbsp; <sup>6</sup> Guangxi Medical University</sub><br>
-  <sub><sup>*</sup> Equal contribution &nbsp; · &nbsp; <sup>✉</sup> Corresponding authors</sub>
+  <sup>1</sup>National University of Singapore &nbsp; <sup>2</sup>Shanghai Jiao Tong University &nbsp; <sup>3</sup>Institute of Science Tokyo<br>
+  <sup>4</sup>NVIDIA &nbsp; <sup>5</sup>Southern Medical University &nbsp; <sup>6</sup>Guangxi Medical University<br>
+  <sub><sup>&#42;</sup> Equal contribution &nbsp; · &nbsp; <sup>✉</sup> Corresponding authors</sub>
 </p>
 <p align="center">
-  <a href="#generated-example">Generated example</a> &nbsp; · &nbsp;
-  <a href="#method">Method</a> &nbsp; · &nbsp;
-  <a href="#run-the-demo">Run the demo</a> &nbsp; · &nbsp;
-  <a href="examples/caption.json">Example JSON</a>
+  Project Page <sub>(coming soon)</sub> &nbsp;|&nbsp; Paper <sub>(coming soon)</sub> &nbsp;|&nbsp;
+  <a href="#video">Video</a> &nbsp;|&nbsp; <a href="#citation">Citation</a>
 </p>
 
-**SurgEvent** generates a surgical video continuation from a reference frame and a description of how instruments interact with tissue. An event such as bleeding is tied to a specific action and a requested onset time.
+**SurgEvent** generates surgical video from a reference frame and a structured event description.
 
-## Generated example
+- **Event conditioning** links each event to an instrument action, tissue interaction and target onset time.
+- **Looped refinement** reuses four transformer layers at inference without adding trainable parameters.
+
+## Video
 
 <p align="center">
   <img src="assets/tissue-fold.gif" width="540" alt="Generated laparoscopic sequence in which one instrument holds a tissue fold while the other withdraws">
 </p>
 
-The left instrument holds a tissue fold while the right tip withdraws. Watch the slit at the contact site as the tip moves away. The prompt requests bleeding at **1.84 seconds**. This is the target time supplied to the model. The animation is a resampled excerpt from the project demonstration.
+The left instrument holds a tissue fold as the right tip withdraws. The prompt requests bleeding at **1.84 seconds**. The animation is a resampled excerpt from the project demonstration.
 
 ## Method
 
@@ -35,7 +36,7 @@ The left instrument holds a tissue fold while the right tip withdraws. Watch the
 
 The scene identifies the instruments and tissue. Each action has a time interval, a physical interaction and, when relevant, an event. The onset is measured from the start of the clip.
 
-The following excerpt comes from a separate [synthetic example](examples/caption.json) for testing the input format.
+The following excerpt comes from a separate synthetic example in `examples/caption.json`.
 
 ```json
 {
@@ -47,15 +48,15 @@ The following excerpt comes from a separate [synthetic example](examples/caption
 }
 ```
 
-[Input preparation](examples/prepare_input.py) serializes the full description for the backbone’s text interface and pairs it with the reference image.
+`examples/prepare_input.py` serializes the full description for the backbone’s text interface and pairs it with the reference image.
 
 ### 2. Adapt the surgical backbone
 
-[Projection selection](surgevent/adaptation.py) identifies the generation-stream query, key, value and output matrices in all 36 transformer layers of [Cosmos-H-Surgical](https://github.com/NVIDIA-Medtech/Cosmos-H-Surgical). The remaining parameters, including the original surgical LoRA, stay frozen.
+`surgevent/adaptation.py` selects the generation-stream query, key, value and output matrices in all 36 transformer layers of Cosmos-H-Surgical. The remaining parameters, including the original surgical LoRA, stay frozen.
 
 ### 3. Refine the hidden state at inference
 
-[Looped refinement](surgevent/refinement.py) reuses each of layers 17–20 twice. For a layer $L$ and hidden state $h$, each half-step computes
+`surgevent/refinement.py` evaluates each of layers 17–20 twice. For a layer $L$ and hidden state $h$, each half-step computes
 
 $$h \leftarrow h + \tfrac{1}{2}\big(L(h) - h\big).$$
 
@@ -85,3 +86,19 @@ The resulting JSON includes the local image path. Keep it local if the path cont
 ## Scope
 
 This repository illustrates the method with standalone components and a generated example. End-to-end video generation requires a compatible backbone, model weights and inference runtime. Training data, checkpoints and benchmark reproduction are outside the scope of this release. The example is for research demonstration only.
+
+## Citation
+
+To cite the SurgEvent code and demonstration, use the following BibTeX entry.
+
+```bibtex
+@misc{sun2026surgevent,
+  title        = {{SurgEvent}: Surgical Video Generation via Hierarchical
+                  Event Representations and Looped Refinement},
+  author       = {Shenhao Sun and Bohan Li and Yasheng SUN and Pengfei Guo and
+                  Xiaozhen Wang and Mai Rongyun and Daguang Xu and Yueming Jin},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/ShenhaoSun/SurgEvent-Project}
+}
+```
