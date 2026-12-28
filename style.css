@@ -12,7 +12,7 @@ svg{width:1.25rem;height:1.25rem;flex:none;stroke:currentColor;stroke-width:1.8;
 header{position:sticky;top:0;background:var(--glass);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);z-index:5}
 .nav,.brand,nav,.hero .actions,.pill,.icon,.playerTop,.playerTop h3,.choose,.selector,.controls,.look,#jump,.dialogHeader,.private,.chapters,.chartHead,.choices,.diagramTop,footer .wrap{display:flex;align-items:center}
 .nav{height:68px;gap:32px}
-.brand{font-size:1.34rem;font-weight:750;letter-spacing:-.045em;gap:8px}.brand svg{width:33px;height:36px;color:var(--accent)}
+.brand{font-size:1.34rem;font-weight:750;letter-spacing:-.045em;gap:8px}.brand::before{content:"";flex:none;width:33px;height:36px;background:center/contain no-repeat url("assets/mark.svg?v=a1")}.dark .brand::before{background-image:url("assets/mark-dark.svg?v=a1")}
 nav{margin-left:auto;height:100%;gap:34px}
 nav a{font-size:.95rem;font-weight:580;position:relative;color:var(--text);height:100%;display:grid;align-items:center}
 nav a.active,nav a:hover{color:var(--accent)}
@@ -241,7 +241,7 @@ body:has(dialog[open]),body:has(.expanded){overflow:hidden}
 .nav{gap:20px}nav{gap:23px}.methodGrid{grid-template-columns:1fr;gap:24px}.explain{min-height:0}.hierarchy,.diagram{min-height:205px}.caseList{gap:8px}.caseList button{font-size:.84rem}.badge{font-size:.8rem;top:9px;left:9px}.ours{left:calc(50% + 16px)}.look{font-size:.87rem}
 }
 @media(max-width:740px){
-.wrap{width:92%}.nav{height:58px;gap:12px}.brand{font-size:1.12rem;gap:5px}.brand svg{width:27px}nav{gap:0}nav a{padding:5px 8px}nav a{font-size:.86rem}
+.wrap{width:92%}.nav{height:58px;gap:12px}.brand{font-size:1.12rem;gap:5px}.brand::before{width:27px}nav{gap:0}nav a{padding:5px 8px}nav a{font-size:.86rem}
 .hero{padding-top:24px}.hero h1 img{width:116%;margin-left:-8%}.subtitle{font-size:1.32rem;max-width:540px}.desktop{display:none}.actions{gap:8px}.pill{font-size:.89rem;padding:0 12px;gap:6px;min-height:41px}
 .player{padding:0 11px 12px;border-radius:16px}.playerTop{gap:7px;height:58px}.playerTop h3{font-size:1rem;gap:5px}.controls{gap:3px}.screen:after{width:8px}
 .track{margin:0 7px}.look{align-items:start;gap:8px;flex-wrap:wrap}.caseList{display:flex;overflow:auto;padding:3px;scroll-snap-type:x proximity;margin:13px 0 8px}.caseList button{flex:0 0 136px;scroll-snap-align:center}
