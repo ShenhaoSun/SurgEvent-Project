@@ -76,5 +76,57 @@ class CoreTests(unittest.TestCase):
             configure_adaptation(Network())
 
 
+class InputTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.caption = json.loads((ROOT / "examples/caption.json").read_text(encoding="utf-8"))
+        self.source = Path(directory.name) / "caption.json"
+        self.output = self.source.with_name("input.json")
+
+    def prepare(self, caption, image=ROOT / "assets/surgevent.png"):
+        self.source.write_text(json.dumps(caption), encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, str(ROOT / "examples/prepare_input.py"), "--image", str(image),
+             "--caption", str(self.source), "--output", str(self.output)],
+            capture_output=True, text=True,
+        )
+
+    def check_rejected(self, result, message):
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn(message, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.output.exists())
+
+    def test_text_disguised_as_image(self):
+        image = self.source.with_name("frame.png")
+        image.write_bytes((ROOT / "README.md").read_bytes())
+        self.check_rejected(self.prepare(self.caption, image), "image")
+
+    def test_missing_actions(self):
+        for invalid in (None, [], [{}], "invalid"):
+            with self.subTest(actions=invalid):
+                self.check_rejected(self.prepare(dict(self.caption, actions=invalid)), "actions")
+
+    def test_invalid_event_time(self):
+        for invalid in (True, -1, 93 / 16, "2.0", None):
+            with self.subTest(onset=invalid):
+                event = self.caption["actions"][1]["event_timing"]
+                event["source_annotated_start_seconds"] = invalid
+                self.check_rejected(self.prepare(self.caption), "onset")
+
+    def test_sidecar_and_overwrite_protection(self):
+        result = self.prepare({"caption_json": json.dumps(self.caption)})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        saved = self.output.read_text(encoding="utf-8")
+        self.assertEqual(json.loads(json.loads(saved)["prompt"]), self.caption)
+        self.assertIn("Output exists", self.prepare(self.caption).stderr)
+        self.assertEqual(self.output.read_text(encoding="utf-8"), saved)
+
+    def test_readme_action_matches_example(self):
+        snippet = (ROOT / "README.md").read_text(encoding="utf-8").split("```json")[1].split("```")[0]
+        self.assertEqual(json.loads(snippet), self.caption["actions"][1])
+
+
 if __name__ == "__main__":
     unittest.main()

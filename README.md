@@ -2,23 +2,26 @@
   <img src="assets/surgevent.png" width="700" alt="SurgEvent — Surgical Video Generation via Hierarchical Event Representations and Looped Refinement">
 </p>
 <p align="center">
-  <strong>Shenhao Sun<sup>1,&#42;</sup></strong> · <strong>Bohan Li<sup>2,&#42;</sup></strong> · <strong>Yasheng SUN<sup>3,&#42;</sup></strong> · <strong>Pengfei Guo<sup>4</sup></strong><br>
-  <strong>Xiaozhen Wang<sup>5</sup></strong> · <strong>Mai Rongyun<sup>6</sup></strong> · <strong>Daguang Xu<sup>4,✉</sup></strong> · <strong>Yueming Jin<sup>1,✉</sup></strong>
+  <strong>Shenhao&nbsp;Sun<sup>1,&#42;</sup>&nbsp;&nbsp;Bohan&nbsp;Li<sup>2,&#42;</sup></strong>
+  &ensp; <strong>Yasheng&nbsp;SUN<sup>3,&#42;</sup>&nbsp;&nbsp;Pengfei&nbsp;Guo<sup>4</sup></strong><br>
+  <strong>Xiaozhen&nbsp;Wang<sup>5</sup>&nbsp;&nbsp;Mai&nbsp;Rongyun<sup>6</sup></strong>
+  &ensp; <strong>Daguang&nbsp;Xu<sup>4,✉︎</sup>&nbsp;&nbsp;Yueming&nbsp;Jin<sup>1,✉︎</sup></strong>
 </p>
 <p align="center">
-  <sup>1</sup>National University of Singapore &nbsp; <sup>2</sup>Shanghai Jiao Tong University &nbsp; <sup>3</sup>Institute of Science Tokyo<br>
-  <sup>4</sup>NVIDIA &nbsp; <sup>5</sup>Southern Medical University &nbsp; <sup>6</sup>Guangxi Medical University<br>
-  <sub><sup>&#42;</sup> Equal contribution &nbsp; · &nbsp; <sup>✉</sup> Corresponding authors</sub>
+  <sub><sup>1</sup>National&nbsp;University&nbsp;of&nbsp;Singapore &nbsp; <sup>2</sup>Shanghai&nbsp;Jiao&nbsp;Tong&nbsp;University &nbsp; <sup>3</sup>Institute&nbsp;of&nbsp;Science&nbsp;Tokyo</sub><br>
+  <sub><sup>4</sup>NVIDIA &nbsp; <sup>5</sup>Southern&nbsp;Medical&nbsp;University &nbsp; <sup>6</sup>Guangxi&nbsp;Medical&nbsp;University</sub><br>
+  <sub><sup>&#42;</sup>&nbsp;Equal&nbsp;contribution · <sup>✉︎</sup>&nbsp;Corresponding&nbsp;authors</sub>
 </p>
 <p align="center">
-  Project Page <sub>(coming soon)</sub> &nbsp;|&nbsp; Paper <sub>(coming soon)</sub> &nbsp;|&nbsp;
-  <a href="#video">Video</a> &nbsp;|&nbsp; <a href="#citation">Citation</a>
+  <sub>Project&nbsp;Page&nbsp;(soon)&nbsp;│&nbsp;Paper&nbsp;(soon) │ <strong><a href="#video">Video</a>&nbsp;│&nbsp;<a href="#citation">Citation</a></strong></sub>
 </p>
 
-**SurgEvent** generates surgical video from a reference frame and a structured event description.
+**SurgEvent** generates a surgical video from a reference frame and a structured event description.
 
-- **Event conditioning** links each event to an instrument action, tissue interaction and target onset time.
+- **Event conditioning** ties the requested onset to an instrument action and its effect on tissue.
 - **Looped refinement** reuses four transformer layers at inference without adding trainable parameters.
+
+This repository includes a generated example and a CPU walkthrough. Generating new videos requires separate model weights and an inference runtime.
 
 ## Video
 
@@ -26,20 +29,23 @@
   <img src="assets/tissue-fold.gif" width="540" alt="Generated laparoscopic sequence in which one instrument holds a tissue fold while the other withdraws">
 </p>
 
-The left instrument holds a tissue fold as the right tip withdraws. The prompt requests bleeding at **1.84 seconds**. The animation is a resampled excerpt from the project demonstration.
+The prompt requests bleeding at **1.84 s**. Watch the slit as the right tip withdraws and the left instrument holds the fold. This GIF is a resampled excerpt from the generated video.
 
 ## Method
 
 ![SurgEvent architecture from a reference frame and structured description to a generated clip](assets/method_overview.svg)
 
-### 1. Describe an interaction
+### 1. Link an event to an action
 
-The scene identifies the instruments and tissue. Each action has a time interval, a physical interaction and, when relevant, an event. The onset is measured from the start of the clip.
-
-The following excerpt comes from a separate synthetic example in `examples/caption.json`.
+In a **separate synthetic example**, a grasper maintains traction on a tissue fold. The second action in `examples/caption.json` ties bleeding to that contact site and sets the onset to **2.0 s** from the start of the clip.
 
 ```json
 {
+  "time": "2.0-5.75 seconds",
+  "description": "The grasper holds the fold under tension.",
+  "physical_description": {
+    "interaction": "The jaws stretch the fold as blood spreads at the contact site."
+  },
   "event_timing": {
     "event_type": "Bleeding",
     "time_reference": "seconds_from_clip_start",
@@ -48,7 +54,7 @@ The following excerpt comes from a separate synthetic example in `examples/capti
 }
 ```
 
-`examples/prepare_input.py` serializes the full description for the backbone’s text interface and pairs it with the reference image.
+The full JSON also describes the scene, instruments and preceding action. `examples/prepare_input.py` pairs this description with a reference frame for the backbone’s text interface.
 
 ### 2. Adapt the surgical backbone
 
@@ -62,9 +68,11 @@ $$h \leftarrow h + \tfrac{1}{2}\big(L(h) - h\big).$$
 
 The second evaluation uses the updated state. The conditioning and diffusion timestep stay fixed. This changes the number of layer calls per decoder pass from 36 to 40 while leaving the outer UniPC schedule unchanged.
 
-## Run the demo
+## Quick start
 
-Use Python 3.10 or newer. The walkthrough uses the standard library and runs on CPU.
+### Trace the method on CPU
+
+Use Python 3.10 or newer. The walkthrough runs with the standard library and prints a trace of the decoder using scalar operations in place of transformer layers.
 
 ```bash
 git clone https://github.com/ShenhaoSun/SurgEvent-Project.git
@@ -73,19 +81,17 @@ python demo.py
 python -m unittest discover -s tests -v
 ```
 
-The demo reads the synthetic caption, counts the selected projections and traces the two execution schedules with scalar stand-ins for transformer layers. If PyTorch is installed, the tests also check tensor precision and parameter freezing.
+Look for **144 projection matrices** and **36 → 40 layer calls**. In the second trace, each of layers 17–20 appears twice. With PyTorch installed, the tests also check tensor precision and parameter freezing.
 
-To prepare an input file with your own reference image, run the following command from the repository root.
+### Prepare a model input
+
+Place your reference image at `frame.png` in the repository root, or replace that path below. This command writes a JSON file.
 
 ```bash
 python examples/prepare_input.py --image frame.png --caption examples/caption.json --output input.json
 ```
 
-The resulting JSON includes the local image path. Keep it local if the path contains sensitive information.
-
-## Scope
-
-This repository illustrates the method with standalone components and a generated example. End-to-end video generation requires a compatible backbone, model weights and inference runtime. Training data, checkpoints and benchmark reproduction are outside the scope of this release. The example is for research demonstration only.
+The script checks the image header and caption structure. If Pillow is installed, it also decodes the image. The output includes your local image path.
 
 ## Citation
 

@@ -18,9 +18,9 @@
     },
     {
       "time": "2.0-5.75 seconds",
-      "description": "Localized red bleeding appears at the traction site and spreads over the adjacent tissue surface.",
+      "description": "The grasper holds the fold under tension.",
       "physical_description": {
-        "interaction": "The grasper maintains contact as blood spreads from the tissue surface near the held fold."
+        "interaction": "The jaws stretch the fold as blood spreads at the contact site."
       },
       "event_timing": {
         "event_type": "Bleeding",
