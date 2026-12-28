@@ -2,7 +2,12 @@
   <img src="assets/surgevent.png" width="820" alt="SurgEvent — Surgical Video Generation via Hierarchical Event Representations and Looped Refinement">
 </p>
 <p align="center">
-  Shenhao Sun<sup>*</sup> · Bohan Li<sup>*</sup> · Yasheng SUN<sup>*</sup> · Pengfei Guo · Xiaozhen Wang · Mai Rongyun · Daguang Xu<sup>✉</sup> · Yueming Jin<sup>✉</sup><br>
+  Shenhao Sun<sup>1,*</sup> · Bohan Li<sup>2,*</sup> · Yasheng SUN<sup>3,*</sup> · Pengfei Guo<sup>4</sup><br>
+  Xiaozhen Wang<sup>5</sup> · Mai Rongyun<sup>6</sup> · Daguang Xu<sup>4,✉</sup> · Yueming Jin<sup>1,✉</sup>
+</p>
+<p align="center">
+  <sub><sup>1</sup> National University of Singapore &nbsp; · &nbsp; <sup>2</sup> Shanghai Jiao Tong University &nbsp; · &nbsp; <sup>3</sup> Institute of Science Tokyo</sub><br>
+  <sub><sup>4</sup> NVIDIA &nbsp; · &nbsp; <sup>5</sup> Southern Medical University &nbsp; · &nbsp; <sup>6</sup> Guangxi Medical University</sub><br>
   <sub><sup>*</sup> Equal contribution &nbsp; · &nbsp; <sup>✉</sup> Corresponding authors</sub>
 </p>
 <p align="center">
