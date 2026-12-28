@@ -13,7 +13,7 @@
   <sub><sup>&#42;</sup>&nbsp;Equal&nbsp;contribution · <sup>✉︎</sup>&nbsp;Corresponding&nbsp;authors</sub>
 </p>
 <p align="center">
-  <sub><strong><a href="https://shenhaosun.github.io/SurgEvent-Project/">Project&nbsp;Page</a></strong>&nbsp;│&nbsp;Paper&nbsp;(soon) │ <strong><a href="#video">Video</a>&nbsp;│&nbsp;<a href="#citation">Citation</a></strong></sub>
+  <sub><strong><a href="https://shenhaosun.github.io/SurgEvent-Project/">Project&nbsp;Page</a></strong>&nbsp;│&nbsp;Paper&nbsp;(soon)&nbsp;│&nbsp;<strong><a href="#citation">Citation</a></strong></sub>
 </p>
 
 **SurgEvent** generates a surgical video from a reference frame and a structured event description.
@@ -21,15 +21,7 @@
 - **Event conditioning** ties the requested onset to an instrument action and its effect on tissue.
 - **Looped refinement** reuses four transformer layers at inference without adding trainable parameters.
 
-This repository includes a generated clip, an input preparation script and a CPU walkthrough of the method. The training pipeline, model weights and end-to-end video inference runtime are not included.
-
-## Video
-
-<p align="center">
-  <img src="assets/tissue-fold.gif" width="540" alt="Generated laparoscopic sequence in which one instrument holds a tissue fold while the other withdraws">
-</p>
-
-Watch the slit as the right instrument withdraws and the left instrument holds the tissue fold. The requested bleeding onset is **1.84 s** from the start of the clip. This GIF is a resampled excerpt from the supplementary video.
+This repository includes a structured event example, an input preparation script and a CPU walkthrough of the method. The training pipeline, model weights and end-to-end video inference runtime are not included.
 
 ## Method
 
@@ -39,9 +31,9 @@ Watch the slit as the right instrument withdraws and the left instrument holds t
 
 ### 1. Hierarchical event representation
 
-The scene identifies the instruments and tissue. Each action groups a time interval, instrument behavior and physical interaction with an optional event type and onset. In the clip above, the bleeding event belongs to the withdrawal of the right instrument.
+The scene identifies the instruments and tissue. Each action groups a time interval, instrument behavior and physical interaction with an optional event type and onset.
 
-The second action in `examples/caption.json` illustrates this association. We reconstructed the description and estimated the action boundaries from the supplementary video for this walkthrough. The **1.84 s target** comes directly from the on-screen annotation.
+The second action in `examples/caption.json` links bleeding to the withdrawal of the right instrument while the left instrument holds a tissue fold. The supplementary video specifies a target onset of **1.84 s** from the start of the clip. For this walkthrough, we reconstructed the description and estimated the action boundaries.
 
 ```json
 {
