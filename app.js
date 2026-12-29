@@ -347,46 +347,7 @@ $$('.figureArt').forEach(button=>button.onclick=event=>{
  }
 });
 $('button[data-resource="model"]').onclick=()=>openDialog($('#access'));
-const chapters=$$('[data-time]'),startFilm=$('#startFilm');
-function playDemo(time){
- v.pause();
- fullDemo.controls=true;startFilm.hidden=true;
- if(typeof time==='number')fullDemo.currentTime=time;
- fullDemo.play().catch(()=>{if(fullDemo.paused&&fullDemo.currentTime===0)startFilm.hidden=false});
-}
-function updateChapters(){
- const active=fullDemo.ended?chapters[0]:chapters.filter(b=>+b.dataset.time<=fullDemo.currentTime).at(-1);
- chapters.forEach(b=>b.setAttribute('aria-pressed',b===active))
-}
-function revealFilm(){
- const film=$('.film'),bounds=film.getBoundingClientRect();
- if(bounds.top<header.offsetHeight || bounds.bottom>innerHeight){
-  const panel=$('#demo');
-  if(panel.offsetHeight+header.offsetHeight<=innerHeight)panel.scrollIntoView();
-  else film.scrollIntoView({block:'center'});
- }
-}
-$('[data-demo]').onclick=e=>{
- e.preventDefault();
- if(location.hash!=='#demo') {
-  try{history.pushState(null,'','#demo')}catch{location.hash='demo'}
- }
- playDemo();
- revealFilm();
-};
-startFilm.onclick=()=>{playDemo(0);revealFilm()};
-chapters.forEach(b=>b.onclick=()=>{
- playDemo(+b.dataset.time);
- revealFilm();
-});
-fullDemo.ontimeupdate=updateChapters;
-fullDemo.onended=()=>{startFilm.hidden=false;fullDemo.controls=false;updateChapters()};
-fullDemo.onplay=()=>{v.pause();startFilm.hidden=true;updateChapters()};
-fullDemo.onerror=()=>toast('The presentation could not load. Check the assets folder.');
-v.addEventListener('play',()=>fullDemo.pause());
-new IntersectionObserver(([entry])=>{
- if(!entry.isIntersecting&&!fullDemo.paused && !document.fullscreenElement && !document.pictureInPictureElement)fullDemo.pause()
-}).observe(fullDemo);
+v.addEventListener('play',()=>{if(!v.paused)fullDemo.pause()});
 $$('dialog').forEach(d=>{
  d.querySelector('.dismiss').onclick=()=>d.close();
  d.onclick=e=>{

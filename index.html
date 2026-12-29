@@ -6,8 +6,9 @@
 <meta name="description" content="SurgEvent generates surgical video from an initial frame and hierarchical descriptions of instrument actions, tissue interactions and event timing.">
 <title>SurgEvent | Surgical Video Generation via Hierarchical Event Representations and Looped Refinement</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="assets/mark.svg?v=a1">
-<link rel="stylesheet" href="style.css?v=a1">
-<script defer src="app.js?v=guides1"></script>
+<link rel="stylesheet" href="style.css?v=film2">
+<script defer src="demo.js?v=film2"></script>
+<script defer src="app.js?v=film2"></script>
 </head>
 <body id="overview">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -80,8 +81,13 @@
 <section class="wrap story" id="demo" aria-labelledby="demoTitle">
 <div class="presentation">
 <div class="film">
-<video playsinline id="fullDemo" preload="none" poster="assets/cover.jpg" src="assets/presentation.mp4" aria-label="Narrated SurgEvent research presentation"></video>
-<button id="startFilm" aria-label="Play the narrated SurgEvent presentation"><span><svg><use href="#play"/></svg></span></button>
+<video controls playsinline id="fullDemo" preload="metadata" poster="assets/cover.jpg" src="assets/presentation.mp4?v=film2" aria-label="Narrated SurgEvent research presentation"></video>
+<button type="button" id="startFilm" hidden aria-label="Play the narrated SurgEvent presentation"><span><svg><use href="#play"/></svg></span></button>
+<div id="filmNotice" hidden>
+<span role="status"></span>
+<button type="button" hidden>Retry</button>
+<a href="assets/presentation.mp4" target="_blank" rel="noopener">Open MP4</a>
+</div>
 </div>
 <div class="chapterPanel">
 <div class="chapterHeader"><div class="kicker">Project video</div>
